@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>计算器</title>
+		<link rel="stylesheet" href="/iframe/css/index.css" />
+		<style>
+			html {
+				overflow-x: hidden;
+			}
+			::-webkit-scrollbar {
+				height: 0.25rem;
+				width: 0.25rem;
+			}
+			::-webkit-scrollbar-thumb {
+				background: rgba(0, 0, 0, 0.2);
+			}
+			*:focus {
+				outline: none;
+			}
+			img {
+				-webkit-user-drag:none
+			}
+
+			/* Tooltip 基础样式 */
+			.tooltip-box {
+				position: fixed;
+				background: #1f2937;
+				color: white;
+				padding: 8px 12px;
+				border-radius: 6px;
+				font-size: 14px;
+				white-space: nowrap;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 0.2s ease;
+				z-index: 1000;
+				box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			}
+
+			.tooltip-box.show {
+				opacity: 1;
+			}
+
+			.tooltip-box::after {
+				content: '';
+				position: absolute;
+				left: var(--arrow-left, 12px);
+				border: 6px solid transparent;
+			}
+
+			.tooltip-box:not(.below)::after {
+				top: 100%;
+				border-top-color: #1f2937;
+			}
+
+			.tooltip-box.below::after {
+				bottom: 100%;
+				border-bottom-color: #1f2937;
+			}
+		</style>
+	</head>
+	<body class="bg-gray-100">
+		<div class="min-h-screen bg-gray-100">
+			<div class="bg-white p-4 rounded-lg w-[400px]">
+				<h2 class="text-lg font-semibold text-gray-800 mb-4">
+					例图
+					<span class="text-[12px] text-gray-500 font-light ml-2"> 圆形 NFC 线圈样式参考图 </span>
+				</h2>
+				<div id="example-image" class="flex items-center justify-between">
+					<img src="/iframe/img/example-circle-image.png" alt="Example" class="max-w-full max-h-full" />
+				</div>
+			</div>
+			<div class="bg-white p-4 rounded-lg w-[400px]">
+				<h2 class="text-lg font-semibold text-gray-800 mb-4">
+					输入参数
+					<span class="text-[12px] text-gray-500 font-light ml-2"> NFC 线圈参数设置 </span>
+				</h2>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-d0" class="text-gray-700">最大直径</label>
+					<span class="text-gray-600 absolute right-36">D<sub>0</sub> =</span>
+					<input type="number" value="30" id="variables-d0" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-t" class="text-gray-700">铜箔厚度</label>
+					<span class="text-gray-600 absolute right-36">t =</span>
+					<input type="number" value="0.035" id="variables-t" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-w" class="text-gray-700">线宽</label>
+					<span class="text-gray-600 absolute right-36">w =</span>
+					<input type="number" value="0.254" id="variables-w" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-g" class="text-gray-700">线距</label>
+					<span class="text-gray-600 absolute right-36">g =</span>
+					<input type="number" value="0.4" id="variables-g" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-n" class="text-gray-700">圈数</label>
+					<span class="text-gray-600 absolute right-36">N<sub>ant</sub> =</span>
+					<input type="number" value="5" id="variables-n" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+				</div>
+			</div>
+			<div class="bg-white p-4 rounded-lg w-[400px]">
+				<h2 class="text-lg font-semibold text-gray-800 mb-4">
+					计算结果
+					<span class="text-[12px] text-gray-500 font-light ml-2"> NFC 线圈参数计算结果 </span>
+				</h2>
+				<div class="flex items-center justify-between mb-4">
+					<label for="results-d" class="text-gray-700">等效线径</label>
+					<span class="text-gray-600 absolute right-36">d =</span>
+					<input type="number" disabled id="results-d" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="results-d-avg" class="text-gray-700">有效直径</label>
+					<span class="text-gray-600 absolute right-36">D<sub>avg</sub> =</span>
+					<input type="number" disabled id="results-d-avg" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="results-l-avg" class="text-gray-700">有效直径</label>
+					<span class="text-gray-600 absolute right-36">l =</span>
+					<input type="number" disabled id="results-l-avg" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="results-l" class="text-gray-700">电感</label>
+					<span class="text-gray-600 absolute right-36">L<sub>ant</sub> =</span>
+					<input type="number" disabled id="results-l" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">uH</span>
+				</div>
+			</div>
+			<div class="bg-white p-4 rounded-lg w-[400px]">
+				<h2 class="text-lg font-semibold text-gray-800 mb-4">
+					绘图工具
+					<span class="text-[12px] text-gray-500 font-light ml-2"> 生成 NFC 线圈 </span>
+				</h2>
+				<div class="flex items-center justify-between mb-4">
+					<label for="draw-net" class="text-gray-700">网络</label>
+					<input type="text" value="ANT" id="draw-net" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<span class="text-gray-700">
+						圆心
+						<img
+							id="get-xy-button"
+							src="/iframe/img/pin.svg"
+							alt="拾取坐标"
+							class="tooltip h-5 inline cursor-pointer"
+							data-tooltip="在画布上拾取坐标"
+						/>
+					</span>
+					<label for="draw-x" class="text-gray-600 absolute right-72">X =</label>
+					<input type="number" value="0.00" id="draw-x" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-44">mm</span>
+					<label for="draw-y" class="text-gray-600 absolute right-32">Y =</label>
+					<input type="number" value="0.00" id="draw-y" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">mm</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<button id="draw-button" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">生成线圈图形</button>
+				</div>
+			</div>
+		</div>
+		<script>
+			function calculateCoilParameters() {
+				const d0 = parseFloat(document.getElementById('variables-d0').value) || 0; // 总直径
+				const t = parseFloat(document.getElementById('variables-t').value) || 0; // 铜箔厚度
+				const w = parseFloat(document.getElementById('variables-w').value) || 0; // 线宽
+				const g = parseFloat(document.getElementById('variables-g').value) || 0; // 线距
+				const n = parseInt(document.getElementById('variables-n').value) || 0; // 圈数
+
+				// 计算有效直径
+				const d_avg = d0 - n * (w + g);
+
+				// 计算有效周长
+				const l = Math.PI * d_avg;
+
+				// 计算等效线径
+				const d = (2 * (t + w)) / Math.PI;
+
+				// 计算线圈电感
+				const L = 2 * l * (Math.log(l / d) - 1.07) * Math.pow(n, 1.8);
+
+				// 更新结果字段
+				document.getElementById('results-d').value = d.toFixed(3);
+				document.getElementById('results-d-avg').value = d_avg.toFixed(2);
+				document.getElementById('results-l-avg').value = l.toFixed(2);
+				document.getElementById('results-l').value = (L / 1000).toFixed(3);
+			}
+
+			const inputs = document.querySelectorAll('#variables-d0, #variables-t, #variables-w, #variables-g, #variables-n');
+			inputs.forEach((input) => {
+				input.addEventListener('input', calculateCoilParameters);
+			});
+
+			// 初始计算
+			calculateCoilParameters();
+		</script>
+
+		<script>
+			// 绘图功能
+			document.getElementById('draw-button').addEventListener('click', async () => {
+				const x = eda.sys_Unit.mmToMil(parseFloat(document.getElementById('draw-x').value) || 0);
+				const y = eda.sys_Unit.mmToMil(parseFloat(document.getElementById('draw-y').value) || 0);
+				const d0 = eda.sys_Unit.mmToMil(parseFloat(document.getElementById('variables-d0').value) || 0);
+				const w = eda.sys_Unit.mmToMil(parseFloat(document.getElementById('variables-w').value) || 0);
+				const g = eda.sys_Unit.mmToMil(parseFloat(document.getElementById('variables-g').value) || 0);
+				const n = parseInt(document.getElementById('variables-n').value) || 0;
+				const net = document.getElementById('draw-net').value || 'ANT';
+
+				await drawCircularSpiral(x, y, d0, w, g, n, net);
+			});
+
+			// 拾取坐标功能
+			document.getElementById('get-xy-button').addEventListener('click', async () => {
+				if (!eda.pcb_Event.isEventListenerAlreadyExist('get-xy')) {
+					eda.pcb_Event.addMouseEventListener('get-xy', 'all', async () => {
+						const position = await eda.pcb_SelectControl.getCurrentMousePosition();
+						if (position) {
+							document.getElementById('draw-x').value = eda.sys_Unit.milToMm(position.x).toFixed(2);
+							document.getElementById('draw-y').value = eda.sys_Unit.milToMm(position.y).toFixed(2);
+							eda.sys_Message.showToastMessage('成功拾取坐标', ESYS_ToastMessageType.SUCCESS);
+						} else {
+							eda.sys_Message.showToastMessage('拾取坐标失败：鼠标不在画布内', ESYS_ToastMessageType.WARNING);
+						}
+						if (eda.pcb_Event.isEventListenerAlreadyExist('get-xy')) eda.pcb_Event.removeEventListener('get-xy');
+						await eda.sys_Message.removeFollowMouseTip('点击画布拾取坐标');
+					}, true);
+					eda.sys_Message.showToastMessage('点击画布拾取坐标');
+					await eda.sys_Message.showFollowMouseTip('点击画布拾取坐标');
+				} else {
+					eda.sys_Message.showToastMessage('已存在监听事件', ESYS_ToastMessageType.WARNING);
+				}
+			});
+
+			/**
+			 * 绘制圆形螺旋线圈（逆时针，由外向内）
+			 * @param {number} x - 图形起点x坐标
+			 * @param {number} y - 图形起点y坐标
+			 * @param {number} d0 - 图形最大直径
+			 * @param {number} w - 线宽
+			 * @param {number} g - 线距
+			 * @param {number} n - 圈数
+			 * @param {string} net - 线圈所属网络名称
+			 */
+			async function drawCircularSpiral(x, y, d0, w, g, n, net) {
+				// 参数验证
+				if (d0 <= 0 || w <= 0 || g <= 0 || n <= 0) {
+					eda.sys_Message.showToastMessage('所有尺寸参数必须大于0', ESYS_ToastMessageType.ERROR);
+					throw new Error('参数错误：所有尺寸参数必须大于0');
+				}
+
+				const maxRadius = d0 / 2;
+				const effectiveSpacing = g + w;
+
+				if (n * effectiveSpacing >= maxRadius) {
+					console.warn('警告：圈数过多或线距过大，可能导致螺旋线重叠或不完整');
+					eda.sys_Message.showToastMessage('圈数过多或线距过大，可能导致螺旋线重叠或不完整', ESYS_ToastMessageType.WARNING);
+				}
+
+				// 螺旋线参数设置
+				const startAngle = -Math.PI / 2; // 从正下方开始
+				const angleStep = Math.PI / 180; // 每 1 度计算一个点（控制精度）
+				const totalAngle = 2 * Math.PI * n; // n 圈的总角度
+
+				let currentAngle = startAngle;
+				let currentRadius = maxRadius;
+				let prevX = x + currentRadius * Math.cos(currentAngle);
+				let prevY = y + currentRadius * Math.sin(currentAngle);
+
+				// 逐段绘制螺旋线
+				while (currentAngle < startAngle + totalAngle) {
+					currentAngle += angleStep;
+
+					// 计算当前半径（每圈减少 effectiveSpacing）
+					const completedTurns = (currentAngle - startAngle) / (2 * Math.PI);
+					currentRadius = maxRadius - completedTurns * effectiveSpacing;
+
+					// 如果半径减到 0 或负数，停止绘制
+					if (currentRadius <= 0) {
+						eda.sys_Message.showToastMessage(`在 ${completedTurns.toFixed(2)} 圈时停止：半径已耗尽`, ESYS_ToastMessageType.WARNING);
+						console.log(`在 ${completedTurns.toFixed(2)} 圈时停止：半径已耗尽`);
+						break;
+					}
+
+					// 计算当前点坐标
+					const currentX = x + currentRadius * Math.cos(currentAngle);
+					const currentY = y + currentRadius * Math.sin(currentAngle);
+
+					try {
+						// 绘制线段
+						await eda.pcb_PrimitiveLine.create(net, EPCB_LayerId.TOP, prevX, prevY, currentX, currentY, w);
+
+						// 更新上一个点
+						prevX = currentX;
+						prevY = currentY;
+					} catch (error) {
+						eda.sys_Message.showToastMessage(
+							`绘制角度 ${((currentAngle * 180) / Math.PI).toFixed(1)}° 时出错`,
+							ESYS_ToastMessageType.WARNING,
+							undefined,
+							ESYS_BottomPanelTab.LOG,
+						);
+						eda.sys_Log.add(error);
+						console.error(`绘制角度 ${((currentAngle * 180) / Math.PI).toFixed(1)}° 时出错:`, error);
+						throw error;
+					}
+				}
+			}
+		</script>
+		<script>
+			document.addEventListener('DOMContentLoaded', () => {
+				const tooltipContainer = document.createElement('div');
+				tooltipContainer.className = 'global-tooltip-container';
+				document.body.appendChild(tooltipContainer);
+
+				const tooltipElements = document.querySelectorAll('.tooltip');
+
+				tooltipElements.forEach((element) => {
+					const tooltipText = element.dataset.tooltip;
+					if (!tooltipText) return;
+
+					const tooltip = document.createElement('div');
+					tooltip.className = 'tooltip-box';
+					tooltip.textContent = tooltipText;
+					tooltipContainer.appendChild(tooltip);
+
+					const showTooltip = () => {
+						tooltip.classList.add('show');
+						positionTooltip(element, tooltip);
+					};
+
+					const hideTooltip = () => {
+						tooltip.classList.remove('show');
+					};
+
+					element.addEventListener('mouseenter', showTooltip);
+					element.addEventListener('mouseleave', hideTooltip);
+					element.addEventListener('focus', showTooltip);
+					element.addEventListener('blur', hideTooltip);
+				});
+
+				function positionTooltip(target, tooltip) {
+					const rect = target.getBoundingClientRect();
+					const tooltipRect = tooltip.getBoundingClientRect();
+
+					let top = rect.top - tooltipRect.height - 8;
+					let left = rect.left - 12;
+
+					if (top < 8) {
+						top = rect.bottom + 8;
+						tooltip.classList.add('below');
+					} else {
+						tooltip.classList.remove('below');
+					}
+
+					if (left < 8) {
+						left = 8;
+					} else if (left + tooltipRect.width > window.innerWidth - 8) {
+						left = window.innerWidth - tooltipRect.width - 8;
+					}
+
+					tooltip.style.top = `${top}px`;
+					tooltip.style.left = `${left}px`;
+
+					tooltip.style.setProperty('--arrow-left', '12px');
+				}
+
+				window.addEventListener('scroll', () => {
+					document.querySelectorAll('.tooltip-box.show').forEach((t) => {
+						t.classList.remove('show');
+					});
+				});
+			});
+		</script>
+	</body>
+</html>

@@ -1,0 +1,598 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>NFC Antenna Design HUB</title>
+
+	<!-- Global NXP Styling Sheet -->
+	<link type="text/css" href="/iframe/css/nxp-web.min.css" rel="stylesheet"
+		  data-tg-desktop_or_tablet_or_phone="show">
+
+	<!-- Custom Styling Sheet - Use this in case you need to create your own styles -->
+	<link type="text/css" href="/iframe/css/nfctoolstyles.css" rel="stylesheet" data-tg-desktop_or_tablet_or_phone="show">
+</head>
+
+<body>
+<!-- NXP Standard Wrappers Starts -->
+<div class="iw_viewport-wrapper nxp-wrapper">
+	<div class="container-fluid iw_section" id="sectionirs5dxuw">
+		<div class="row iw_row iw_stretch" id="rowirs5dxux">
+			<div class="iw_columns col-lg-12" id="colirs5dxuy">
+
+
+				<!-- Main Section Starts -->
+				<main class="container pt2 pb2">
+					<!-- Main Title -->
+					<section class="section-lead">
+						<h3 class="section-lead-title">NTAG BOOST</h3>
+					</section>
+
+					<!-- Divider line  -->
+
+
+					<!-- Tag/Reader Section Starts -->
+					<!-- Tag/Reader Options Starts -->
+					<div class="row " id="renderizePDF">
+						<div class="col-sm-10">
+							<!-- Dialectric Selection Starts -->
+							<div class="row justify-content-md-center">
+								<div class="form-group">
+									<label for="dielectricTypeID" class="col-sm-4">介电材料:</label>
+									<div class="col-sm-6">
+										<select id="dielectricTypeID" name="dielectricType" class="form-control"
+												onchange="materialSelection()">
+											<!--<option value="SelectOpt">- Select -</option>-->
+											<option value="FR4Opt" selected>FR4 CL4</option>
+											<option value="FlexOpt">Flex Cl6</option>
+											<!--<option value="AirCoilOpt">Air Coil</option>-->
+										</select>
+									</div>
+								</div>
+							</div>
+							<!-- Dialectric Selection End -->
+							<br>
+							<!-- Reader/Tag Selection Starts -->
+							<div class="row justify-content-md-center" hidden>
+								<div class="form-group">
+									<label for="icTypeID" class="col-sm-4">Choose reader/tag:</label>
+									<div class="col-sm-6">
+										<select id="icTypeID" name="icType" class="form-control" onchange="ReaderTagSelection()">
+											<!--<option value="SelectOpt">- Select -</option>
+											<option value="readerTOpt">Reader</option>-->
+											<option value="tagTOpt" selected>Tag</option>
+										</select>
+									</div>
+								</div>
+							</div>
+							<!-- Reader/Tag Selection End  -->
+							<!-- Tag Selection Starts  -->
+							<div class="row justify-content-md-center">
+								<div class="form-group">
+									<label for="tagTypeID" class="col-sm-4">标签型号:</label>
+									<div class="col-sm-6">
+										<select id="tagTypeID" name="tagType" class="form-control" onchange="TagSelection()" disabled>
+											<!--<option value="SelectOpt">- Select -</option>
+											<option value="ntagI2COpt">NTAG I2C plus</option>
+											<option value="ntag213Opt">NTAG 213/213F/215/216/216F</option>
+											<option value="ntag223Opt">NTAG 223/224 DNA</option>
+											<option value="ntag424Opt">NTAG 42x DNA</option>
+											<option value="ntagX_17">NTAG X DNA (17pF)</option>
+											<option value="ntagX_50">NTAG X DNA (50pF)</option>
+											<option value="slixOpt">ICODE SLIX2</option>
+											<option value="icode3_23">ICODE 3 (23.5pF)</option>
+											<option value="icode3_97">ICODE 3 (97pF)</option>
+											<option value="ntag5LinkOpt">NTAG 5 LINK/SWITCH</option>-->
+											<option value="ntag5BoostOpt">NTAG 5 BOOST</option>
+										</select>
+									</div>
+								</div>
+							</div>
+							<!-- Tag Selection End  -->
+							<br>
+							<!-- Reader Selection Start  -->
+							<div class="row justify-content-md-center" hidden>
+								<div class="form-group">
+									<label for="readerTypeID" class="col-sm-4">Choose reader:</label>
+									<div class="col-sm-6">
+										<select id="readerTypeID" name="readerType" class="form-control" onchange="ReaderSelection()"
+												disabled>
+											<option value="SelectOpt">- Select -</option>
+											<option value="pn746xOpt">PN7462/PN7362/PN7360/PN5180</option>
+											<option value="pn5180Opt">PN5180</option>
+											<option value="pn5190Opt">PN5190</option>
+											<option value="clrcFamOpt">CLRC663/MFRC630/SLRC610</option>
+											<option value="clrcPlusOpt">CLRC663 plus</option>
+											<option value="pn7120Opt">PN7120</option>
+											<option value="pn7150Opt">PN7150</option>
+										</select>
+									</div>
+								</div>
+							</div>
+							<!-- Reader Selection End  -->
+							<br>
+							<!-- Button Selection Starts -->
+							<div class="row justify-content-md-center">
+								<button id="selectionButton" onclick="selectionTagBoostConfig()" type="button"
+										class="btn btn-default mt1" disabled>选择</button>
+								<button id="downloadButton" onclick="downloadPDF()" type="button"
+										class="btn btn-default mt1">下载数据</button>
+							</div>
+							<!-- Button Selection End -->
+						</div>
+						<!-- Tag/Reader Options End -->
+					</div>
+					<!-- Tag/Reader Section End -->
+
+					<!-- Divider line  -->
+					<hr>
+					</hr>
+
+					<!-- Antenna Parameters Input Synthesis I Starts -->
+
+					<!-- Left Side Starts -->
+					<div class="row">
+						<div class="col-sm-5 pt1">
+							<form class="form-horizontal" action="">
+
+								<!-- Length (amax) Start -->
+								<div class="form-group">
+									<label for="lengthField" class="col-sm-6">长度 (amax)</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="lengthField"
+											   placeholder="单位: mm" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="lengthField" class="col-sm-3">mm</label>
+								</div>
+								<!-- Length (amax) End -->
+
+								<!-- Width (bmax) Start -->
+								<div class="form-group">
+									<label for="widthField" class="col-sm-6">宽度 (bmax)</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="widthField"
+											   placeholder="单位: mm" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="widthField" class="col-sm-3">mm</label>
+								</div>
+								<!-- Width (bmax) End -->
+
+								<!-- Track width (w) Start -->
+								<div class="form-group">
+									<label for="trackWidthField" class="col-sm-6">线宽 (w)</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="trackWidthField"
+											   placeholder="单位: &micro;m" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="trackThicknessField" class="col-sm-3">&microm</label>
+								</div>
+								<!-- Track width (w) End -->
+
+								<!-- Gap between tracks (g) Start -->
+								<div class="form-group">
+									<label for="gapTracksField" class="col-sm-6">线距 (g)</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="gapTracksField"
+											   placeholder="单位: &micro;m" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="gapTracksField" class="col-sm-3">&microm</label>
+								</div>
+								<!-- Gap between tracks (g) End -->
+
+								<!-- Additional Overlap Area (A) Start-->
+								<div class="form-group">
+									<label for="additionalOverlapField" class="col-sm-6">非正常性重叠区域
+										(A)</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="additionalOverlapField"
+											   placeholder="单位: mm&sup2;" onkeypress="return validateInput(event)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="additionalOverlapField" class="col-sm-3">mm<sup>2</sup></label>
+								</div>
+								<!-- Additional Overlap Area (A) End-->
+
+								<!-- Track Thickness Start -->
+								<div class="form-group">
+									<label for="trackThicknessField" class="col-sm-6">铜箔厚度</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="trackThicknessField"
+											   placeholder="单位: &micro;m" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="trackThicknessField" class="col-sm-3">&microm</label>
+								</div>
+								<!-- Track Thickness End -->
+
+								<!-- Number of Turns Start -->
+								<div class="form-group">
+									<label for="numberOfTurnsField" class="col-sm-6">圈数 (N)
+									</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="numberOfTurnsField"
+											   onkeypress="return validateInput(event)" onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+								</div>
+								<!-- Number of Turns End -->
+
+								<!-- Turn Exponent Start-->
+								<div class="form-group">
+									<label for="turnExponentField" class="col-sm-6">匝数指数 (E)</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="turnExponentField"
+											   onkeypress="return validateInput(event)" onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+								</div>
+								<!-- Turn Exponent Start End-->
+
+								<!-- PCB Thickness Start-->
+								<div class="form-group">
+									<label for="pcbThicknessField" class="col-sm-6">PCB 厚度</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="pcbThicknessField"
+											   placeholder="单位: mm" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="pcbThicknessField" class="col-sm-3">mm</label>
+								</div>
+								<!-- PCB Thickness End-->
+								<!-- EpsilonrR Start-->
+								<div class="form-group">
+									<label for="epsilonRField" class="col-sm-6">相对介电常数 (εr)</label>
+									<div class="col-sm-3">
+										<input type="text" class="form-control" id="epsilonRField"
+											   onkeypress="return validateInput(event)" onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+								</div>
+								<!-- EpsilonrR Start-->
+							</form>
+						</div>
+						<div class="col-sm-1 ">
+							<div class="verticalLine"></div>
+						</div>
+
+						<!-- Right Side Starts -->
+						<div class="col-sm-6 ">
+							<div class="row-sm-7 ">
+
+								<div class="posData">
+									<!-- Lant (Lant) Start -->
+									<div class="form-group">
+										<label for="lantField" class="col-sm-6">电感 (Lant) </label>
+										<div class="col-sm-3">
+											<input type="text" class="form-control" id="lantField"
+												   placeholder="单位: nH" disabled>
+											<p class="help-block"></p>
+											<!-- In case additional direction is needed in here -->
+										</div>
+										<label for="lantField" class="col-sm-3">nH</label>
+									</div>
+									<!-- Lant (Lant) End -->
+
+									<!-- Lant (min) Start -->
+									<div class="form-group">
+										<label for="minField" class="col-sm-6">Lant min </label>
+										<div class="col-sm-3">
+											<input type="text" class="form-control" id="minField"
+												   placeholder="单位: nH" disabled>
+											<p class="help-block"></p>
+											<!-- In case additional direction is needed in here -->
+										</div>
+										<label for="minField" class="col-sm-3">nH</label>
+									</div>
+									<!-- Lant (min) End -->
+
+									<!-- Lant (max) Start -->
+									<div class="form-group">
+										<label for="maxField" class="col-sm-6">Lant max </label>
+										<div class="col-sm-3">
+											<input type="text" class="form-control" id="maxField"
+												   placeholder="单位: nH" disabled>
+											<p class="help-block"></p>
+											<!-- In case additional direction is needed in here -->
+										</div>
+										<label for="maxField" class="col-sm-3">nH</label>
+									</div>
+									<!-- Lant (max) End -->
+									<!-- Cant (Cant) Start -->
+									<div class="form-group">
+										<label for="cantField" class="col-sm-6">电容 (Cant)</label>
+										<div class="col-sm-3">
+											<input type="text" class="form-control" id="cantField"
+												   placeholder="单位: pF" disabled>
+											<p class="help-block"></p>
+											<!-- In case additional direction is needed in here -->
+										</div>
+										<label for="cantField" class="col-sm-3">pF</label>
+									</div>
+									<!-- Width (bmax) End -->
+
+									<!-- Rant (Rant) Start -->
+									<div class="form-group">
+										<label for="rantField" class="col-sm-6">电阻 (Rant)</label>
+										<div class="col-sm-3">
+											<input type="text" class="form-control" id="rantField"
+												   placeholder="单位: &ohm;" disabled>
+											<p class="help-block"></p>
+											<!-- In case additional direction is needed in here -->
+										</div>
+										<label for="rantField" class="col-sm-3">&ohm;</label>
+									</div>
+									<!-- Rant (Rant) End -->
+
+									<!-- Self Resonance (Fres) Start -->
+									<div class="form-group">
+										<label for="selfResField" class="col-sm-6">谐振频率
+											(Fres)</label>
+										<div class="col-sm-3">
+											<input type="text" class="form-control" id="selfResField"
+												   placeholder="单位: MHz" disabled>
+											<p class="help-block"></p>
+											<!-- In case additional direction is needed in here -->
+										</div>
+										<label for="selfResField" class="col-sm-3">MHz</label>
+									</div>
+									<!-- Self Resonance (Fres) End -->
+								</div>
+							</div>
+							<div class="row-sm-5 ">
+								<!--  <img src="img/antenna_graphic.png" alt="Antenna View">-->
+							</div>
+						</div>
+						<!-- Left Side Tuning End -->
+						<div class="row ">
+							<div class="col-sm-12 text-center">
+								<br>
+								<button onclick="resetReaders()" type="button" class="btn btn-default mt1">
+									重置
+								</button>
+								<button onclick="antennaSynthesis()" type="button"
+										class="btn btn-default mt1">
+									计算天线参数
+								</button>
+							</div>
+						</div>
+
+					</div>
+
+					<!-- Divider line  -->
+					<hr>
+					</hr>
+
+					<!-- Antenna Parameters Input Synthesis I Starts -->
+
+					<!-- Left Side Starts -->
+					<div class="row">
+						<div class="col-sm-5 pt1">
+							<form class="form-horizontal" action="">
+
+								<!-- Q factor -->
+								<div class="form-group">
+									<label for="QfactorField" class="col-sm-5">Q</label>
+									<div class="col-sm-4">
+										<input type="text" class="form-control" id="QfactorField"
+											   onkeypress="return validateInput(event)" onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+								</div>
+								<!-- Target Impedance-->
+								<div class="form-group">
+									<label for="targetImpedanceField" class="col-sm-5">目标阻抗</label>
+									<div class="col-sm-4">
+										<input type="text" class="form-control" id="targetImpedanceField"
+											   placeholder="单位: &ohm;">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="targetImpedanceField" class="col-sm-3">&ohm;</label>
+								</div>
+								<!-- Receiver Resonance Freq -->
+								<div class="form-group">
+									<label for="receiverResFreqField" class="col-sm-5">接收器谐振频率</label>
+									<div class="col-sm-4">
+										<input type="text" class="form-control" id="receiverResFreqField"
+											   placeholder="单位: MHz" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="receiverResFreqField" class="col-sm-3">MHz</label>
+								</div>
+
+								<!-- Min. H-Field Support  -->
+								<div class="form-group">
+									<label for="MinHFieldField" class="col-sm-5">最小支持磁场强度</label>
+									<div class="col-sm-4">
+										<input type="text" class="form-control" id="MinHFieldField"
+											   placeholder="单位: A/m (rms)" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="MinHFieldField" class="col-sm-3">A/m (rms)</label>
+								</div>
+
+								<!-- Max. H-Field Support  -->
+								<div class="form-group">
+									<label for="MaxHFieldField" class="col-sm-5">最大支持磁场强度</label>
+									<div class="col-sm-4">
+										<input type="text" class="form-control" id="MaxHFieldField"
+											   placeholder="单位: A/m (rms)" onkeypress="return validateInput(event)"
+											   onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+									<label for="MaxHFieldField" class="col-sm-3">A/m (rms)</label>
+								</div>
+
+								<!-- Rx Division Radio -->
+								<div class="form-group">
+									<label for="RxDivisionRadioField" class="col-sm-5">RX Division Radio
+									</label>
+									<div class="col-sm-4">
+										<input type="text" class="form-control" id="RxDivisionRadioField"
+											   onkeypress="return validateInput(event)" onblur="validation0(this)">
+										<p class="help-block"></p>
+										<!-- In case additional direction is needed in here -->
+									</div>
+								</div>
+							</form>
+						</div>
+
+						<!-- Right Side Starts -->
+						<div class="col-sm-7 ">
+							<div class="img_container">
+								<img src="/iframe/img/ntagBoost_img.png" alt="ReadeCircuit" id="img-circuit-reader">
+								<div class="boost-cs-top" id="CsTopVal"></div>
+								<div class="boost-cs-bottom" id="CsBottomVal"></div>
+
+								<div class="boost-rq-top" id="RqTopVal"></div>
+								<div class="boost-rq-bottom" id="RqBottomVal"></div>
+
+								<div class="boost-cp2-top" id="Cp2TopVal"></div>
+								<div class="boost-cp2-bottom" id="Cp2BottomVal"></div>
+
+								<div class="boost-cp1-middle" id="Cp1M1Val"></div>
+
+								<div class="boost-cant-middl" id="BoostCANTTopVal"></div>
+								<div class="boost-rant-middl" id="BoostRANTVal"></div>
+								<div class="boost-lant-middl" id="BoostLANTVal"></div>
+							</div>
+
+						</div>
+					</div>
+					<!-- Antenna Parameters Input Synthesis I End -->
+					<hr>
+					</hr>
+
+
+
+					<div class="row justify-content-md-center">
+
+
+						<div class="col-sm-4">
+							<div class="posData1">
+								<button onclick="TuningNtagBoost()" type="button"
+										class="btn btn-default mt1">计算匹配网络</button>
+							</div>
+						</div>
+						<div class="col-sm-4">
+							<!-- Rq-->
+							<div class="form-group">
+								<label for="RqField" class="col-sm-5">Rq</label>
+								<div class="col-sm-4">
+									<input type="text" class="form-control" id="RqField" placeholder="单位: &ohm;"
+										   disabled>
+									<p class="help-block"></p>
+									<!-- In case additional direction is needed in here -->
+								</div>
+								<label for="RqField" class="col-sm-3">&ohm;</label>
+							</div>
+
+							<!-- Cp1 -->
+							<div class="form-group">
+								<label for="Cp1Field" class="col-sm-5">Cp1</label>
+								<div class="col-sm-4">
+									<input type="text" class="form-control" id="Cp1Field" placeholder="单位: pF"
+										   disabled>
+									<p class="help-block"></p>
+									<!-- In case additional direction is needed in here -->
+								</div>
+								<label for="Cp1Field" class="col-sm-3">pF</label>
+							</div>
+
+							<!-- Cp2 -->
+							<div class="form-group">
+								<label for="Cp2Field" class="col-sm-5">Cp2</label>
+								<div class="col-sm-4">
+									<input type="text" class="form-control" id="Cp2Field" placeholder="单位: pF"
+										   disabled>
+									<p class="help-block"></p>
+									<!-- In case additional direction is needed in here -->
+								</div>
+								<label for="Cp2Field" class="col-sm-3">pF</label>
+							</div>
+
+							<!-- Cs -->
+							<div class="form-group">
+								<label for="CsField" class="col-sm-5">Cs</label>
+								<div class="col-sm-4">
+									<input type="text" class="form-control" id="CsField" placeholder="单位: pF"
+										   disabled>
+									<p class="help-block"></p>
+									<!-- In case additional direction is needed in here -->
+								</div>
+								<label for="CsField" class="col-sm-3">pF</label>
+							</div>
+						</div>
+						<div class="col-sm-4">
+							<!-- Error -->
+							<div class="form-group">
+								<label for="errorLogID" class="col-sm-12">Errors / Warnings</label>
+
+								<textarea id="errorLogID" name="errorLog" rows="4" cols="40" disabled></textarea>
+							</div>
+						</div>
+
+
+
+
+					</div>
+					<!-- Divider line  -->
+					<hr>
+					</hr>
+
+					<div class="row">
+						<p>
+							本工具来自 NXP
+							<a href="https://www.nxp.com.cn/products/rfid-nfc/nfc-hf/nfc-readers/nfc-antenna-design-hub:NFC-ANTENNA-DESIGN-TOOL" target="_blank">
+								NFC Antenna Design Hub
+							</a>
+						</p>
+					</div>
+				</main>
+			</div>
+			<!-- Main Section Ends -->
+		</div>
+	</div>
+</div>
+<!-- NXP Standard Wrappers Ends -->
+
+<!-- JavaScript Library - Put your logic, event handlers, formulas in here -->
+
+
+<script src="/iframe/js/jquery-1.12.4.min.js"></script>
+<script src="/iframe/js/jspdf.min.js"></script>
+
+<script src="/iframe/js/nfcAntennaTool.js"></script>
+</body>
+
+</html>

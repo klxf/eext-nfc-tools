@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>计算器</title>
+		<link rel="stylesheet" href="/iframe/css/index.css" />
+		<style>
+			html {
+				overflow-x: hidden;
+			}
+			::-webkit-scrollbar {
+				height: 0.25rem;
+				width: 0.25rem;
+			}
+			::-webkit-scrollbar-thumb {
+				background: rgba(0, 0, 0, 0.2);
+			}
+			*:focus {
+				outline: none;
+			}
+			img {
+				-webkit-user-drag:none
+			}
+
+			/* Tooltip 基础样式 */
+			.tooltip-box {
+				position: fixed;
+				background: #1f2937;
+				color: white;
+				padding: 8px 12px;
+				border-radius: 6px;
+				font-size: 14px;
+				white-space: nowrap;
+				opacity: 0;
+				pointer-events: none;
+				transition: opacity 0.2s ease;
+				z-index: 1000;
+				box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			}
+
+			.tooltip-box.show {
+				opacity: 1;
+			}
+
+			.tooltip-box::after {
+				content: '';
+				position: absolute;
+				left: var(--arrow-left, 12px);
+				border: 6px solid transparent;
+			}
+
+			.tooltip-box:not(.below)::after {
+				top: 100%;
+				border-top-color: #1f2937;
+			}
+
+			.tooltip-box.below::after {
+				bottom: 100%;
+				border-bottom-color: #1f2937;
+			}
+		</style>
+	</head>
+	<body class="bg-gray-100">
+		<div class="min-h-screen bg-gray-100">
+			<div class="bg-white p-4 rounded-lg w-[400px]">
+				<h2 class="text-lg font-semibold text-gray-800 mb-4">
+					例图
+					<span class="text-[12px] text-gray-500 font-light ml-2"> LC 谐振电路示例图 </span>
+				</h2>
+				<div id="example-image" class="flex items-center justify-between">
+					<img src="/iframe/img/example-LC-image.png" alt="Example" class="max-w-full max-h-full" />
+				</div>
+			</div>
+			<div class="bg-white p-4 rounded-lg w-[400px]">
+				<h2 class="text-lg font-semibold text-gray-800 mb-4">
+					参数
+					<span class="text-[12px] text-gray-500 font-light ml-2"> LC 谐振电路参数设置 </span>
+				</h2>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-c-int" class="text-gray-700">片内谐振电容</label>
+					<span class="text-gray-600 absolute right-36">C<sub>int</sub> =</span>
+					<input type="number" id="variables-c-int" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">pF</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-c-ext" class="text-gray-700">外部谐振电容</label>
+					<span class="text-gray-600 absolute right-36">C<sub>ext</sub> =</span>
+					<input type="number" id="variables-c-ext" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">pF</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-l-ant" class="text-gray-700">天线电感</label>
+					<span class="text-gray-600 absolute right-36">L<sub>ant</sub> =</span>
+					<input type="number" id="variables-l-ant" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">uH</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<label for="variables-f" class="text-gray-700">谐振频率</label>
+					<span class="text-gray-600 absolute right-36">f =</span>
+					<input type="number" id="variables-f" class="border border-gray-300 rounded pl-2 py-0.5 w-24" />
+					<span class="text-gray-600 ml-2 absolute right-6">MHz</span>
+				</div>
+				<div class="flex items-center justify-between mb-4">
+					<button id="clear-button" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">清除</button>
+					<button id="calculate-button" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">计算</button>
+				</div>
+			</div>
+		</div>
+		<script>
+			document.getElementById('calculate-button').addEventListener('click', function () {
+				const cInt = parseFloat(document.getElementById('variables-c-int').value) || 0; // pF
+				const cExt = parseFloat(document.getElementById('variables-c-ext').value) || 0; // pF
+				const lAnt = parseFloat(document.getElementById('variables-l-ant').value) || 0; // uH
+				const f = parseFloat(document.getElementById('variables-f').value) || 0; // MHz
+
+				const cIntElement = document.getElementById('variables-c-int');
+				const cExtElement = document.getElementById('variables-c-ext');
+				const lAntElement = document.getElementById('variables-l-ant');
+				const fElement = document.getElementById('variables-f');
+
+				// C_int 和 C_ext 并联
+
+				// 若填写 C_int, C_ext, L_ant 则计算 f
+				if (cInt > 0 && cExt >= 0 && lAnt > 0 && f === 0) {
+					const cTotal = cInt + cExt;
+					const fValue = 1 / (2 * Math.PI * Math.sqrt(lAnt * 1e-6 * cTotal * 1e-12)) / 1e6;
+					if (isNaN(fValue) || !isFinite(fValue)) {
+						eda.sys_Dialog.showInformationMessage('计算得到的 f 无效', '警告', '知道了');
+					}
+					fElement.value = fValue.toFixed(2);
+				}
+				// 若填写 f, C_int, L_ant 则计算 C_ext
+				else if (f > 0 && cInt > 0 && lAnt > 0 && cExt === 0) {
+					// 先判断如果 C_int, L_ant 计算的 f 接近传入的 f 则 C_ext = 0
+					const fCheck = 1 / (2 * Math.PI * Math.sqrt(lAnt * 1e-6 * cInt * 1e-12)) / 1e6;
+					if (Math.abs(fCheck.toFixed(2) - f) < 0.01) {
+						cExtElement.value = '0';
+						return;
+					}
+					// 用 f 和 L_ant 解 C_total
+					const cTotal = 1 / ((2 * Math.PI * f * 1e6) ** 2 * lAnt * 1e-6) / 1e-12;
+					const cExtValue = cTotal - cInt;
+					if (cExtValue < 0 || isNaN(cExtValue) || !isFinite(cExtValue)) {
+						eda.sys_Dialog.showInformationMessage('计算得到的 C_ext 无效', '警告', '知道了');
+					}
+					cExtElement.value = cExtValue.toFixed(2);
+				}
+				// 若填写 f, C_ext, C_int 则计算 L_ant
+				else if (f > 0 && cExt >= 0 && cInt > 0 && lAnt === 0) {
+					const cTotal = cInt + cExt;
+					const lAntValue = 1 / ((2 * Math.PI * f * 1e6) ** 2 * cTotal * 1e-12) / 1e-6;
+					if (isNaN(lAntValue) || !isFinite(lAntValue)) {
+						eda.sys_Dialog.showInformationMessage('计算得到的 L_ant 无效', '警告', '知道了');
+					}
+					lAntElement.value = lAntValue.toFixed(2);
+				} else {
+					eda.sys_Dialog.showInformationMessage('参数组合无效', '警告', '知道了');
+				}
+			});
+
+			document.getElementById('clear-button').addEventListener('click', function () {
+				document.getElementById('variables-c-int').value = '';
+				document.getElementById('variables-c-ext').value = '';
+				document.getElementById('variables-l-ant').value = '';
+				document.getElementById('variables-f').value = '';
+			});
+		</script>
+	</body>
+</html>

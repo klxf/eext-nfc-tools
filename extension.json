@@ -1,0 +1,72 @@
+{
+	"name": "fangs-nfc-tools",
+	"uuid": "4a90dae212c24956a9573f7f9e244075",
+	"displayName": "NFC 工具箱",
+	"description": "NFC 实用工具合集",
+	"version": "1.2.0",
+	"publisher": "fangs233",
+	"engines": {
+		"eda": "^2.3.0"
+	},
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "extension-store",
+		"url": "https://ext.lceda.cn/item/fangs233/fangs-nfc-tools"
+	},
+	"categories": "PCB",
+	"keywords": ["NFC"],
+	"images": {
+		"logo": "./images/logo.png"
+	},
+	"homepage": "https://ext.lceda.cn/item/fangs233/fangs-nfc-tools",
+	"bugs": "https://ext.lceda.cn/item/fangs233/fangs-nfc-tools",
+	"activationEvents": {},
+	"entry": "./dist/index",
+	"dependentExtensions": {},
+	"headerMenus": {
+		"pcb": [
+			{
+				"id": "pcb-nfc-menu",
+				"title": "NFC",
+				"menuItems": [
+					{
+						"id": "pcb-nfc-open-calc-rect",
+						"title": "矩形线圈天线计算器",
+						"registerFn": "openCalcRect"
+					},
+					{
+						"id": "pcb-nfc-open-calc-circle",
+						"title": "圆形线圈天线计算器",
+						"registerFn": "openCalcCircle"
+					},
+					{
+						"id": "pcb-nfc-open-calc-resonance",
+						"title": "LC谐振计算器",
+						"registerFn": "openCalcResonance"
+					},
+					{
+						"id": "pcb-nfc-nxp-submenu",
+						"title": "NXP NFC设计工具",
+						"menuItems": [
+							{
+								"id": "pcb-nfc-nxp-open-tags-main",
+								"title": "NFC标签",
+								"registerFn": "openNXPTagsMain"
+							},
+							{
+								"id": "pcb-nfc-nxp-open-boost-main",
+								"title": "增强型NFC标签",
+								"registerFn": "openNXPBoostMain"
+							}
+						]
+					},
+					{
+						"id": "pcb-nfc-open-about",
+						"title": "关于...",
+						"registerFn": "openAbout"
+					}
+				]
+			}
+		]
+	}
+}
