@@ -10,8 +10,8 @@
 	},
 	"license": "Apache-2.0",
 	"repository": {
-		"type": "extension-store",
-		"url": "https://ext.lceda.cn/item/fangs233/fangs-nfc-tools"
+		"type": "github",
+		"url": "https://github.com/klxf/eext-nfc-tools"
 	},
 	"categories": "PCB",
 	"keywords": ["NFC"],
