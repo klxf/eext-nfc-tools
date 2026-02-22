@@ -26,6 +26,10 @@ NFC 实用工具合集
 
 扩展移植并汉化了 NXP [NFC Antenna Design Hub](https://www.nxp.com.cn/products/rfid-nfc/nfc-hf/nfc-readers/nfc-antenna-design-hub:NFC-ANTENNA-DESIGN-TOOL)，通过 GUI，可以很容易地开始设计和模拟天线，它适用于市场上所有标准的恩智浦NFC读卡器IC
 
+### 暗色模式支持 _`V1.3.0`_
+
+![](/images/dark.png)
+
 ## 理论支持
 
 - [《无源RFID电子标签天线理论与工程》](https://www.tup.com.cn/booksCenter/book_06898401.html)

@@ -6,14 +6,14 @@
 		<title>关于扩展</title>
 		<link rel="stylesheet" href="/iframe/css/index.css" />
 	</head>
-	<body class="bg-gray-100 flex items-center justify-center min-h-screen">
-		<div class="min-h-screen bg-gray-100 flex items-center justify-center">
-			<div class="bg-white p-4 rounded-lg w-[400px] h-[200px] flex flex-col justify-between items-center text-center">
+	<body class="bg-gray-100 dark:bg-black flex items-center justify-center min-h-screen">
+		<div class="min-h-screen bg-gray-100 dark:bg-gray-950 flex items-center justify-center">
+			<div class="bg-white dark:bg-gray-900 p-4 rounded-lg w-[400px] h-[200px] flex flex-col justify-between items-center text-center">
 				<div>
-					<h1 class="text-2xl font-bold text-gray-800 mb-2" id="name"></h1>
-					<p class="text-[12px] text-gray-600" id="description"></p>
-					<p class="text-gray-600 text-sm" id="version"></p>
-					<p class="text-gray-600 text-sm" id="tip"></p>
+					<h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2" id="name"></h1>
+					<p class="text-[12px] text-gray-600 dark:text-gray-200" id="description"></p>
+					<p class="text-gray-600 dark:text-gray-200 text-sm" id="version"></p>
+					<p class="text-gray-600 dark:text-gray-200 text-sm" id="tip"></p>
 				</div>
 
 				<div class="flex justify-center space-x-4 mt-auto">
@@ -22,12 +22,22 @@
 					<a id="check" class="text-blue-600 hover:text-blue-800 text-sm transition duration-300 ease-in-out"> ✨ 检查更新 </a>
 				</div>
 
-				<div class="flex justify-center text-[12px] text-gray-500 mt-2">本扩展使用 Apache-2.0 许可协议开源</div>
+				<div class="flex justify-center text-[12px] text-gray-500 dark:text-gray-300 mt-2">本扩展使用 Apache-2.0 许可协议开源</div>
 			</div>
 		</div>
 		<script>
 			// 页面加载完成
 			document.addEventListener('DOMContentLoaded', async function () {
+				const theme = await eda.sys_Window.getCurrentTheme();
+				const isDark = theme === 'dark';
+
+				if (isDark) {
+					document.documentElement.classList.add('dark');
+				} else {
+					document.documentElement.classList.remove('dark');
+				}
+
+
 				const file = await eda.sys_FileSystem.getExtensionFile('/extension.json');
 				if (file) {
 					const extensionData = JSON.parse(await file.text());
