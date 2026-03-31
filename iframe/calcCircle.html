@@ -183,10 +183,10 @@
 		</script>
 		<script>
 			function calculateCoilParameters() {
-				const d0 = parseFloat(document.getElementById('variables-d0').value) || 0; // 总直径
-				const t = parseFloat(document.getElementById('variables-t').value) || 0; // 铜箔厚度
-				const w = parseFloat(document.getElementById('variables-w').value) || 0; // 线宽
-				const g = parseFloat(document.getElementById('variables-g').value) || 0; // 线距
+				const d0 = parseFloat(document.getElementById('variables-d0').value) / 10 || 0; // 总直径
+				const t = parseFloat(document.getElementById('variables-t').value) / 10 || 0; // 铜箔厚度
+				const w = parseFloat(document.getElementById('variables-w').value) / 10 || 0; // 线宽
+				const g = parseFloat(document.getElementById('variables-g').value) / 10 || 0; // 线距
 				const n = parseInt(document.getElementById('variables-n').value) || 0; // 圈数
 
 				// 计算有效直径
@@ -196,7 +196,7 @@
 				const l = Math.PI * d_avg;
 
 				// 计算等效线径
-				const d = (2 * (t + w)) / Math.PI;
+				const d = (2 * (w + t)) / Math.PI;
 
 				// 计算线圈电感
 				const L = 2 * l * (Math.log(l / d) - 1.07) * Math.pow(n, 1.8);
