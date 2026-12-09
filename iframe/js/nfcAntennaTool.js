@@ -3096,3 +3096,7 @@ function validateSelection() {
 }
 
 validateSelection();
+
+// Apply the default reader/tag mode when these pages are opened without
+// persisted navigation state from the NXP hub.
+ReaderTagSelection();
